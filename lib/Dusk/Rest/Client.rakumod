@@ -4,6 +4,7 @@ use Dusk::Rest::RateLimiter;
 use Dusk::Internal::Parser;
 use Dusk::Error;
 use Dusk::Observability;
+use JSON::Fast;
 use Cro::HTTP::Client;
 use JSON::Fast;
 
@@ -77,6 +78,18 @@ submethod TWEAK(:$token!) {
     $!token = $token;
 }
 
+#| Read the headers and body of a 429 response. Discord signals a global
+#| rate limit in the JSON body, not in a header.
+sub rate-limit-info(%headers, $body) is export {
+    my $retry-after = (%headers<retry-after> // 1).Numeric;
+    my $global = False;
+    if $body.defined {
+        my $decoded = try from-json($body);
+        $global = True if $decoded ~~ Associative && $decoded<global>;
+    }
+    { global => $global, retry-after => $retry-after }
+}
+
 method gist() { "Dusk::Rest::Client<api-v$.api-version>" }
 method Str()  { "Dusk::Rest::Client<api-v$.api-version>" }
 
@@ -102,9 +115,9 @@ method request(Dusk::Rest::Route $route) {
         if $route.has-files {
             $boundary = '----DuskBoundary' ~ (^0x100000000).pick.fmt('%08x');
             $content-type = "multipart/form-data; boundary=$boundary";
-            $encoded-body = encode-multipart($route.body, $route.files, $boundary);
+            $encoded-body = encode-multipart($route.json-body, $route.files, $boundary);
             $multipart = {
-                payload_json => to-json($route.body, :!pretty),
+                payload_json => to-json($route.json-body, :!pretty),
                 files        => $route.files,
                 boundary     => $boundary,
                 body         => $encoded-body,
@@ -187,7 +200,7 @@ method request(Dusk::Rest::Route $route) {
                         $response = await $!http-client.request(
                             $route.method,
                             $url,
-                            body         => $route.body,
+                            body         => $route.json-body,
                             content-type => 'application/json'
                         );
                     } else {
@@ -214,8 +227,22 @@ method request(Dusk::Rest::Route $route) {
                     }
 
                     if $response.status == 429 {
-                        my $retry-after = %resp-headers<retry-after> // 1;
-                        await Promise.in($retry-after.Numeric);
+                        my $error-body = try await $response.body-text();
+                        my %info = rate-limit-info(%resp-headers, $error-body);
+                        my $retry-after = %info<retry-after>;
+                        my $is-global = %info<global>;
+
+                        if $is-global {
+                            $!limiter.global-wait($retry-after.Rat);
+                        }
+                        else {
+                            await Promise.in($retry-after);
+                        }
+                        rate-limit-wait(
+                            bucket  => $is-global ?? 'global' !! $bucket-id,
+                            wait-ms => ($retry-after * 1000).Int,
+                            global  => $is-global,
+                        );
                         $retries_left--;
                     } else {
                         $success = True;

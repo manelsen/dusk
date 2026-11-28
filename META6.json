@@ -11,8 +11,7 @@
         "JSON::Fast:ver<0.21.0>:auth<zef:timo>"
     ],
     "test-depends": [
-        "Test",
-        "TAP::Harness:ver<0.1.0>"
+        "Test"
     ],
     "provides": {
         "Dusk::Cache": "lib/Dusk/Cache.rakumod",

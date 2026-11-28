@@ -179,6 +179,15 @@ method post-applications-entitlements-consume(:$application-id!, :$entitlement-i
     );
 }
 
+#| Bulk overwrite global commands. Discord expects a top-level JSON array.
+method put-applications-commands-bulk(:$application-id!, :@commands) returns Dusk::Rest::Route {
+    return Dusk::Rest::Route.new(
+        method  => 'PUT',
+        path    => qq[/applications/$application-id/commands],
+        payload => @commands.Array,
+    );
+}
+
 method put-applications-commands(:$application-id!, *%body) returns Dusk::Rest::Route {
     return Dusk::Rest::Route.new(
         method => 'PUT',

@@ -46,8 +46,6 @@ jobs:
             'Cro::WebSocket::Client:ver<0.8.10>:auth<zef:cro>:api<0>' \
             'JSON::Fast:ver<0.21.0>:auth<zef:timo>'
 
-          zef install --/test 'TAP::Harness:ver<0.1.0>'
-
       # Every top-level test runs except files that read DISCORD_BOT_TOKEN.
       # Those are live integration tests and must not run on a public runner.
       - name: Run unit and offline tests
