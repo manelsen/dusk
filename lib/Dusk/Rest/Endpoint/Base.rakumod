@@ -47,6 +47,15 @@ method build-query(%query --> Str) {
     }).join('&');
 }
 
+#| Resolve the C<:model> named argument of a list route. C<True> selects the
+#| route's default model, C<False> disables hydration, and a model type object
+#| is used as-is.
+method list-model($model, $default) {
+    return $default if $model === Any || $model === Nil;
+    return $model ?? $default !! Any if $model ~~ Bool;
+    return $model;
+}
+
 method route(Str $method, Str $path, :$target-model = Any, :%query = {}, :%body = {}) {
     my $encoded = self.build-query(%query);
     my $full-path = $encoded ?? "$path?$encoded" !! $path;

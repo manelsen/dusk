@@ -1,4 +1,5 @@
 use Dusk::Rest::Endpoint::Base;
+use Dusk::Model::Message;
 
 unit role Dusk::Rest::Endpoint::Channel does Dusk::Rest::Endpoint::Base;
 
@@ -101,11 +102,12 @@ method get-channels-invites(:$channel-id!) returns Dusk::Rest::Route {
     );
 }
 
-method get-channels-messages(:$channel-id!, :$limit, :$before, :$after) returns Dusk::Rest::Route {
+method get-channels-messages(:$channel-id!, :$limit, :$before, :$after, :$model = True) returns Dusk::Rest::Route {
     return self.route(
         'GET',
         qq[/channels/$channel-id/messages],
         :query({ limit => $limit, before => $before, after => $after }),
+        :target-model(self.list-model($model, Dusk::Model::Message)),
     );
 }
 

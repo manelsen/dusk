@@ -183,10 +183,11 @@ method get-guilds-ban(:$guild-id!, :$user-id!) returns Dusk::Rest::Route {
     );
 }
 
-method get-guilds-channels(:$guild-id!) returns Dusk::Rest::Route {
+method get-guilds-channels(:$guild-id!, :$model = True) returns Dusk::Rest::Route {
     return Dusk::Rest::Route.new(
-        method => 'GET',
-        path   => qq[/guilds/$guild-id/channels],
+        method       => 'GET',
+        path         => qq[/guilds/$guild-id/channels],
+        target-model => self.list-model($model, Dusk::Model::Channel),
     );
 }
 
@@ -218,11 +219,12 @@ method get-guilds-invites(:$guild-id!) returns Dusk::Rest::Route {
     );
 }
 
-method get-guilds-members(:$guild-id!, :$limit, :$before, :$after) returns Dusk::Rest::Route {
+method get-guilds-members(:$guild-id!, :$limit, :$before, :$after, :$model = True) returns Dusk::Rest::Route {
     return self.route(
         'GET',
         qq[/guilds/$guild-id/members],
         :query({ limit => $limit, before => $before, after => $after }),
+        :target-model(self.list-model($model, Dusk::Model::Member)),
     );
 }
 
@@ -277,10 +279,11 @@ method get-guilds-regions(:$guild-id!) returns Dusk::Rest::Route {
     );
 }
 
-method get-guilds-roles(:$guild-id!) returns Dusk::Rest::Route {
+method get-guilds-roles(:$guild-id!, :$model = True) returns Dusk::Rest::Route {
     return Dusk::Rest::Route.new(
-        method => 'GET',
-        path   => qq[/guilds/$guild-id/roles],
+        method       => 'GET',
+        path         => qq[/guilds/$guild-id/roles],
+        target-model => self.list-model($model, Dusk::Model::Role),
     );
 }
 
