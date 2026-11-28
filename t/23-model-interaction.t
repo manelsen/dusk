@@ -12,7 +12,7 @@ subtest 'Interaction Parsing' => {
     my $json = "t/fixtures/rest_interaction.json".IO.slurp;
     my $data = from-json($json);
     
-    my $interaction = Dusk::Model::Interaction.new(|$data[0]);
+    my $interaction = Dusk::Model::Interaction.from-json($data[0]);
     
     isa-ok $interaction, Dusk::Model::Interaction, 'Correct type';
     is $interaction.id, "123456789012345678", 'ID parsed';

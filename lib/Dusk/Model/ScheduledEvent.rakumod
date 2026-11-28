@@ -25,7 +25,7 @@ method from-json($data) { self.new(|jmap($data)) }
 
 submethod TWEAK(:$creator) {
     if $creator && $creator ~~ Hash {
-        require Dusk::Model::User;
+        require ::('Dusk::Model::User');
         $!creator = ::('Dusk::Model::User').from-json($creator);
     }
 }

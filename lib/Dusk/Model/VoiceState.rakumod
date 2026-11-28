@@ -1,4 +1,5 @@
 use Dusk::Util::JSONTraits;
+use Dusk::Model::Member;
 
 unit class Dusk::Model::VoiceState is export;
 
@@ -22,7 +23,6 @@ method from-json($data) { self.new(|jmap($data)) }
 
 submethod TWEAK(:$member) {
     if $member && $member ~~ Hash {
-        require Dusk::Model::Member;
-        $!member = ::('Dusk::Model::Member').from-json($member);
+        $!member = Member.from-json($member);
     }
 }

@@ -9,7 +9,7 @@ subtest 'Attachment Parsing' => {
     my $json = "t/fixtures/rest_attachment.json".IO.slurp;
     my $data = from-json($json);
     
-    my $att = Dusk::Model::Attachment.new(|$data[0]);
+    my $att = Dusk::Model::Attachment.from-json($data[0]);
     
     isa-ok $att, Dusk::Model::Attachment, 'Correct type';
     is $att.id, "1472010770148757640", 'ID parsed';

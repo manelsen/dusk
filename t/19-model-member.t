@@ -10,7 +10,7 @@ subtest 'Member Parsing' => {
     my $json = "t/fixtures/rest_member.json".IO.slurp;
     my $data = from-json($json);
     
-    my $member = Dusk::Model::Member.new(|$data[0]);
+    my $member = Dusk::Model::Member.from-json($data[0]);
     
     isa-ok $member, Dusk::Model::Member, 'Correct type';
     isa-ok $member.user, Dusk::Model::User, 'Nested user is correct type';

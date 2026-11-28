@@ -1,6 +1,7 @@
 use v6.d;
+use Dusk::Util::JSONTraits;
 
-unit class Dusk::Model::PartialGuild is export is export;
+unit class Dusk::Model::PartialGuild is export;
 
 has Str $.id;
 has Str $.name;
@@ -36,3 +37,5 @@ has Int $.approximate-presence-count;
 method new(*%args) {
     self.bless(|%args);
 }
+
+method from-json($data) { self.new(|jmap($data)) }

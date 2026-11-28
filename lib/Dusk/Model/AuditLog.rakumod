@@ -1,4 +1,5 @@
 use Dusk::Util::JSONTraits;
+use Dusk::Model::User;
 
 unit class Dusk::Model::AuditLog is export;
 
@@ -15,7 +16,6 @@ method from-json($data) { self.new(|jmap($data)) }
 
 submethod TWEAK(:$users) {
     if $users && $users ~~ Positional {
-        require Dusk::Model::User;
-        @!users = $users.map({ $_ ~~ Dusk::Model::User ?? $_ !! ::('Dusk::Model::User').from-json($_) });
+        @!users = $users.map({ $_ ~~ User ?? $_ !! User.from-json($_) });
     }
 }

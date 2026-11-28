@@ -9,7 +9,7 @@ subtest 'Sticker Parsing' => {
     my $json = "t/fixtures/rest_sticker.json".IO.slurp;
     my $data = from-json($json);
     
-    my $sticker = Dusk::Model::Sticker.new(|$data[0]);
+    my $sticker = Dusk::Model::Sticker.from-json($data[0]);
     
     isa-ok $sticker, Dusk::Model::Sticker, 'Correct type';
     is $sticker.id, "1457719681048907870", 'ID parsed';

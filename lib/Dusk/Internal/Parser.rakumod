@@ -11,13 +11,13 @@ has $!adapter;
 submethod TWEAK() {
     if $!mode == ModeRaku {
         require Dusk::Internal::Parser::Raku;
-        $!adapter = Dusk::Internal::Parser::Raku.new;
+        $!adapter = ::('Dusk::Internal::Parser::Raku').new;
     } elsif $!mode == ModeNQP {
         require Dusk::Internal::Parser::NQP;
-        $!adapter = Dusk::Internal::Parser::NQP.new;
+        $!adapter = ::('Dusk::Internal::Parser::NQP').new;
     } elsif $!mode == ModeNative {
         require Dusk::Internal::Parser::Native;
-        $!adapter = Dusk::Internal::Parser::Native.new;
+        $!adapter = ::('Dusk::Internal::Parser::Native').new;
     }
 }
 

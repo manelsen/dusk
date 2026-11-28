@@ -11,20 +11,24 @@ has $.custom-id;
 has $.url;
 has $.disabled;
 has Dusk::Model::Component @.components;
+has %.extra;
 
 method new(*%args) {
-    my Dusk::Model::Component @components = (%args<components> // []).map({ Dusk::Model::Component.new(|$_) });
+    my @components = (%args<components> // []).map({
+        $_ ~~ Dusk::Model::Component ?? $_ !! Dusk::Model::Component.from-json($_)
+    });
 
     self.bless(
         type       => (%args<type> // 1).Int,
         style      => (%args<style> // 0).Int,
         label      => %args<label> // '',
         emoji      => %args<emoji> // {},
-        custom-id  => %args<custom_id> // '',
+        custom-id  => %args<custom-id> // %args<custom_id> // '',
         url        => %args<url> // '',
         disabled   => ?%args<disabled>,
         components => @components,
+        extra      => %args<extra> // {},
     )
 }
 
-method from-json($data) { self.new(|jmap($data)) }
+method from-json($data) { self.new(|jmap($data, :model(self))) }

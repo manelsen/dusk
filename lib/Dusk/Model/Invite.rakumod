@@ -1,4 +1,7 @@
 use Dusk::Util::JSONTraits;
+use Dusk::Model::Guild;
+use Dusk::Model::Channel;
+use Dusk::Model::User;
 
 unit class Dusk::Model::Invite is export;
 
@@ -24,19 +27,15 @@ method from-json($data) { self.new(|jmap($data)) }
 
 submethod TWEAK(:$guild, :$channel, :$inviter, :$target-user) {
     if $guild && $guild ~~ Hash {
-        require Dusk::Model::Guild;
-        $!guild = ::('Dusk::Model::Guild').from-json($guild);
+        $!guild = Guild.from-json($guild);
     }
     if $channel && $channel ~~ Hash {
-        require Dusk::Model::Channel;
-        $!channel = ::('Dusk::Model::Channel').from-json($channel);
+        $!channel = Channel.from-json($channel);
     }
     if $inviter && $inviter ~~ Hash {
-        require Dusk::Model::User;
-        $!inviter = ::('Dusk::Model::User').from-json($inviter);
+        $!inviter = User.from-json($inviter);
     }
     if $target-user && $target-user ~~ Hash {
-        require Dusk::Model::User;
-        $!target-user = ::('Dusk::Model::User').from-json($target-user);
+        $!target-user = User.from-json($target-user);
     }
 }

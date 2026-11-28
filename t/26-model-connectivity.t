@@ -11,7 +11,7 @@ subtest 'Invite Parsing' => {
     my $json = "t/fixtures/rest_invite.json".IO.slurp;
     my $data = from-json($json);
     
-    my $invite = Dusk::Model::Invite.new(|$data[0]);
+    my $invite = Dusk::Model::Invite.from-json($data[0]);
     
     is $invite.code, "dusk-test", 'Code parsed';
     is $invite.guild.name, "Test Server", 'Nested guild parsed';
@@ -22,7 +22,7 @@ subtest 'Webhook Parsing' => {
     my $json = "t/fixtures/rest_webhook.json".IO.slurp;
     my $data = from-json($json);
     
-    my $webhook = Dusk::Model::Webhook.new(|$data[0]);
+    my $webhook = Dusk::Model::Webhook.from-json($data[0]);
     
     is $webhook.name, "Test Webhook", 'Name parsed';
     is $webhook.token, "webhook-token-here", 'Token parsed';
@@ -33,7 +33,7 @@ subtest 'Application Parsing' => {
     my $json = "t/fixtures/rest_application.json".IO.slurp;
     my $data = from-json($json);
     
-    my $app = Dusk::Model::Application.new(|$data[0]);
+    my $app = Dusk::Model::Application.from-json($data[0]);
     
     is $app.name, "Dusk Bot", 'Name parsed';
     ok $app.bot-public, 'Bot public is true';

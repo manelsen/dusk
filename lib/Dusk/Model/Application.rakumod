@@ -1,4 +1,6 @@
 use Dusk::Util::JSONTraits;
+use Dusk::Model::User;
+use Dusk::Model::Team;
 
 unit class Dusk::Model::Application is export;
 
@@ -27,11 +29,9 @@ method from-json($data) { self.new(|jmap($data)) }
 
 submethod TWEAK(:$owner, :$team) {
     if $owner && $owner ~~ Hash {
-        require Dusk::Model::User;
-        $!owner = ::('Dusk::Model::User').from-json($owner);
+        $!owner = User.from-json($owner);
     }
     if $team && $team ~~ Hash {
-        require Dusk::Model::Team;
-        $!team  = ::('Dusk::Model::Team').from-json($team);
+        $!team  = Team.from-json($team);
     }
 }
