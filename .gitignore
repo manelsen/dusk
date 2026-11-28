@@ -28,3 +28,6 @@ endpoints_list.txt
 evidence/
 # GEMINI.md
 GEMINI.md
+
+# Vendored documentation checkouts
+.docs/

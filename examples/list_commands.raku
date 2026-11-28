@@ -5,26 +5,24 @@ use v6.d;
 # Usage: DISCORD_BOT_TOKEN=your_token raku examples/list_commands.raku
 
 use lib 'lib';
-use Dusk::Rest::Client;
+use Dusk::Client;
 use Dusk::Rest::Endpoint;
 use Dusk::Error;
 
 my $token = %*ENV<DISCORD_BOT_TOKEN> // die "Set DISCORD_BOT_TOKEN env var";
 
-my $client = Dusk::Rest::Client.new(token => $token);
+my $client = Dusk::Client.new(token => $token);
 
-# First, get the bot's application ID from @me
-my $me-route = Dusk::Rest::Endpoint.get-users-me();
-my $me = await $client.request($me-route);
+# First, get the bot's own user object to discover the application ID.
+my $me = await $client.rest.request(Dusk::Rest::Endpoint.get-users-me());
 say "Bot: $me<username> (ID: $me<id>)";
 
-# List global commands
 my $cmd-route = Dusk::Rest::Endpoint.get-applications-commands(
     application-id => $me<id>
 );
 
 try {
-    my @commands = await $client.request($cmd-route);
+    my @commands = await $client.rest.request($cmd-route);
     if @commands.elems == 0 {
         say "No global commands registered.";
     } else {

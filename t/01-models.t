@@ -20,7 +20,7 @@ subtest 'Message Parsing (rest_create_message.json)' => {
     
     isa-ok $msg, Dusk::Model::Message, 'Can instantiate a Message';
     is $msg.id, "1472053869558239494", 'Message ID parsed correctly';
-    is $msg.content, "[Accord.jl integration test — this message will be deleted]", 'Message content parsed correctly';
+    is $msg.content, "[Dusk integration test]", 'Message content parsed correctly';
     is $msg.channel-id, "1212124713271304246", 'Channel ID parsed correctly';
     
     isa-ok $msg.author, Dusk::Model::User, 'Author is parsed into User model';
@@ -91,8 +91,8 @@ subtest 'Defensive: User with minimal data (only id)' => {
 
 subtest 'Defensive: Guild with null verification_level' => {
     lives-ok {
-        my $guild = Dusk::Model::Guild.new(
-            id => '1', name => 'Test', verification_level => Any
+        my $guild = Dusk::Model::Guild.from-json(
+            { id => '1', name => 'Test', verification_level => Any }
         );
         is $guild.verification-level, 0, 'Null verification_level coerced to 0';
         is $guild.owner-id, '', 'Missing owner-id defaults to empty string';
@@ -101,8 +101,8 @@ subtest 'Defensive: Guild with null verification_level' => {
 
 subtest 'Defensive: Message without author' => {
     lives-ok {
-        my $msg = Dusk::Model::Message.new(
-            id => '1', channel_id => '2', content => 'test'
+        my $msg = Dusk::Model::Message.from-json(
+            { id => '1', channel_id => '2', content => 'test' }
         );
         is $msg.content, 'test', 'Content parsed correctly';
         is $msg.channel-id, '2', 'Channel ID parsed correctly';

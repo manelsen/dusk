@@ -1,0 +1,6 @@
+{
+  "source": "live Discord API v10 via Dusk::Rest::Client",
+  "files": "t/fixtures/live/*.json",
+  "sanitized": "snowflake IDs replaced with deterministic placeholders; email redacted",
+  "captured_at": "2026-11-28T16:40:56.777933Z"
+}

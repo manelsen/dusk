@@ -16,8 +16,11 @@ has %.video;
 has %.provider;
 has %.author;
 has @.fields;
+has %.extra;
 
 method new(*%args) {
+    my @fields = @(%args<fields> // []).flat;
+
     self.bless(
         title       => %args<title> // '',
         type        => %args<type> // 'rich',
@@ -31,8 +34,13 @@ method new(*%args) {
         video       => %args<video> // {},
         provider    => %args<provider> // {},
         author      => %args<author> // {},
-        fields      => @(%args<fields> // []),
+        fields      => @fields,
+        extra       => %args<extra> // {},
     )
 }
 
-method from-json($data) { self.new(|jmap($data)) }
+method from-json($data) { self.new(|jmap($data, :model(self))) }
+
+submethod TWEAK(:$fields) {
+    @!fields = $fields ~~ Positional ?? @($fields) !! ($fields,) if $fields.defined;
+}

@@ -9,7 +9,7 @@
 #   TEXT_CHANNEL_ID     — ID of a text channel where the bot has permissions (required)
 #   GUILD_ID            — Server ID (required)
 
-use lib '../../lib';
+use lib $*PROGRAM.parent.parent.child('lib').absolute;
 use JSON::Fast;
 
 my $token      = %*ENV<DISCORD_BOT_TOKEN> or die "DISCORD_BOT_TOKEN missing";

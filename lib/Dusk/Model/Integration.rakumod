@@ -1,4 +1,5 @@
 use Dusk::Util::JSONTraits;
+use Dusk::Model::User;
 
 unit class Dusk::Model::Integration is export;
 
@@ -25,7 +26,6 @@ method from-json($data) { self.new(|jmap($data)) }
 
 submethod TWEAK(:$user) {
     if $user && $user ~~ Hash {
-        require Dusk::Model::User;
-        $!user = ::('Dusk::Model::User').from-json($user);
+        $!user = User.from-json($user);
     }
 }

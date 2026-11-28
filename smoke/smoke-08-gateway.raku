@@ -1,4 +1,4 @@
-use lib '../lib';
+use lib $*PROGRAM.parent.parent.child('lib').absolute;
 use Dusk::Gateway::Connection;
 use Dusk::Gateway::Intents;
 use Dusk::Gateway::Dispatcher;

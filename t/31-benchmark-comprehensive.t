@@ -6,13 +6,14 @@ use JSON::Fast;
 
 plan 3;
 
-# Carregar fixture real do Accord.jl
-my $fixture-path = '/home/micelio/git/Accord.jl/test/integration/fixtures/gateway_guild_create.json';
+# Load the local GUILD_CREATE fixture
+my $fixture-path = 't/fixtures/gateway_guild_create.json';
 my $raw-json = from-json($fixture-path.IO.slurp);
 # A fixture é uma lista de eventos; pegamos o 'd' do primeiro GUILD_CREATE
 my $guild-payload = $raw-json[0]<d>;
 my $json-string = to-json($guild-payload);
 
+diag "Mode: Raku (full model hydration)";
 diag "Real Fixture: gateway_guild_create.json (extracted 'd')";
 diag "Payload Size: {($json-string.encode.elems / 1024).Rat.round(0.1)} KB";
 

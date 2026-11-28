@@ -9,7 +9,7 @@ subtest 'Role Parsing' => {
     my $json = "t/fixtures/rest_role.json".IO.slurp;
     my $data = from-json($json);
     
-    my $role = Dusk::Model::Role.new(|$data[0]);
+    my $role = Dusk::Model::Role.from-json($data[0]);
     
     isa-ok $role, Dusk::Model::Role, 'Correct type';
     is $role.id, "1470125745056518333", 'ID parsed';

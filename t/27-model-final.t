@@ -11,7 +11,7 @@ subtest 'Voice State Parsing' => {
     my $json = "t/fixtures/rest_voice_state.json".IO.slurp;
     my $data = from-json($json);
     
-    my $vs = Dusk::Model::VoiceState.new(|$data[0]);
+    my $vs = Dusk::Model::VoiceState.from-json($data[0]);
     
     is $vs.user-id, "383221796700291082", 'User ID parsed';
     ok $vs.self-deaf, 'Self deaf is true';
@@ -22,7 +22,7 @@ subtest 'Presence & Activity Parsing' => {
     my $json = "t/fixtures/rest_presence.json".IO.slurp;
     my $data = from-json($json);
     
-    my $presence = Dusk::Model::Presence.new(|$data[0]);
+    my $presence = Dusk::Model::Presence.from-json($data[0]);
     
     is $presence.status, "online", 'Status parsed';
     is $presence.activities.elems, 1, 'Activities list size correct';

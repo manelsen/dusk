@@ -1,0 +1,30 @@
+[
+  {
+    "features": [
+      "SOUNDBOARD",
+      "TIERLESS_BOOSTING",
+      "NEWS",
+      "GUESTS_ENABLED",
+      "COMMUNITY"
+    ],
+    "name": "BH Nerd",
+    "owner": false,
+    "icon": "6115a317d5f9f27872e9bb928240a087",
+    "permissions": "900000000000000003",
+    "banner": null,
+    "id": "900000000000000004"
+  },
+  {
+    "banner": null,
+    "id": "900000000000000006",
+    "permissions": "900000000000000005",
+    "owner": false,
+    "name": "Server Teste",
+    "icon": null,
+    "features": [
+      "PIN_PERMISSION_MIGRATION_COMPLETE",
+      "AUTO_MODERATION",
+      "BYPASS_SLOWMODE_PERMISSION_MIGRATION_COMPLETE"
+    ]
+  }
+]

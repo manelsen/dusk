@@ -5,18 +5,18 @@ use v6.d;
 # Usage: DISCORD_BOT_TOKEN=your_token raku examples/get_channel.raku <channel-id>
 
 use lib 'lib';
-use Dusk::Rest::Client;
+use Dusk::Client;
 use Dusk::Rest::Endpoint;
 use Dusk::Error;
 
 my $token = %*ENV<DISCORD_BOT_TOKEN> // die "Set DISCORD_BOT_TOKEN env var";
 my $channel-id = @*ARGS[0] // die "Usage: raku examples/get_channel.raku <channel-id>";
 
-my $client = Dusk::Rest::Client.new(token => $token);
+my $client = Dusk::Client.new(token => $token);
 my $route = Dusk::Rest::Endpoint.get-channel(channel-id => $channel-id);
 
 try {
-    my $channel = await $client.request($route);
+    my $channel = await $client.rest.request($route);
     say "Channel: $channel.name (ID: $channel.id, Type: $channel.type)";
     CATCH {
         when Dusk::Error::NotFound     { say "Channel not found: $channel-id" }

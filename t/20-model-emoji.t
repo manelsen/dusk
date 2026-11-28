@@ -9,7 +9,7 @@ subtest 'Emoji Parsing' => {
     my $json = "t/fixtures/rest_emoji.json".IO.slurp;
     my $data = from-json($json);
     
-    my $emoji = Dusk::Model::Emoji.new(|$data[0]);
+    my $emoji = Dusk::Model::Emoji.from-json($data[0]);
     
     isa-ok $emoji, Dusk::Model::Emoji, 'Correct type';
     is $emoji.id, "1457062926287376497", 'ID parsed';

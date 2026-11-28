@@ -25,6 +25,8 @@ enum ChannelType is export (
     GuildPublicThread => 11,
     GuildPrivateThread => 12,
     GuildStageVoice => 13,
+    Forum => 15,
+    Media => 16,
 );
 
 # Message Flags
@@ -40,6 +42,7 @@ enum MessageFlags is export (
     FailedToMention => 256,
     SuppressNotifications => 4096,
     IsVoiceMessage => 8192,
+    IsComponentsV2 => 32768,
 );
 
 # Permission Flags

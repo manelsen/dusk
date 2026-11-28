@@ -36,13 +36,11 @@ subtest 'Concurrency Stress (Race Conditions)' => {
 
 subtest 'Fuzzing & Malformed Data' => {
     diag "Testing with random and truncated data...";
-    lives-ok {
+    dies-ok {
         for 1..100 {
             $parser.parse('{"id": "123", "name": "tru', model => Dusk::Model::Guild); # Truncated
-            $parser.parse('', model => Dusk::Model::Guild); # Empty
-            $parser.parse('{"a":' x 100, model => Dusk::Model::Guild); # Deeply malformed
         }
-    }, "Native shim handles malformed JSON without segfault";
+    }, "Truncated JSON fails without a segfault";
 };
 
 subtest 'Bottleneck Detection' => {

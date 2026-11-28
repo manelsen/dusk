@@ -31,7 +31,7 @@ method from-json($data) {
     my %m = jmap($data);
     self.new(
         question          => Question.new(text => %m<question><text>),
-        answers           => (%m<answers> // []).map({ Answer.new(|$jmap($_)) }).List,
+        answers           => (%m<answers> // []).map({ Answer.new(|jmap($_)) }).List,
         expiry            => %m<expiry> ?? Instant.from-rfc3339(%m<expiry>) !! Nil,
         allow-multiselect => ?%m<allow-multiselect>,
         layout-type       => %m<layout-type> // 1,

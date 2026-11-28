@@ -69,15 +69,33 @@ class Bucket {
             $!reset-at    = now + $!reset-after;
         }
     }
+
+    method idle(--> Bool) {
+        $!lock.protect: { @!queue.elems == 0 && now - $!reset-at > 3600 }
+    }
 }
 
 has %!buckets;
+has %!path-to-bucket;
 has Lock $!global-lock = Lock.new;
 has Instant $!global-reset = now;
 has Promise $!global-promise = Promise.kept;
 
+method normalize-id(Str $id --> Str) {
+    $id.subst(/ \d ** 15..* /, '{id}', :g).subst(/ \? .* $ /, '')
+}
+
+method register-bucket(Str $path, Str $hash) {
+    $!global-lock.protect: { %!path-to-bucket{self.normalize-id($path)} = $hash }
+}
+
+method bucket-for(Str $id --> Bucket) {
+    self!get-bucket(%!path-to-bucket{self.normalize-id($id)} // self.normalize-id($id))
+}
+
 method acquire(Str $bucket-id --> Promise) {
-    # 1. Check global lockout
+    my $id = %!path-to-bucket{self.normalize-id($bucket-id)} // self.normalize-id($bucket-id);
+
     my $gp;
     $!global-lock.protect: {
         if now < $!global-reset {
@@ -88,16 +106,16 @@ method acquire(Str $bucket-id --> Promise) {
     if $gp.defined {
         return start {
             await $gp;
-            await self!get-bucket($bucket-id).acquire;
+            await self!get-bucket($id).acquire;
         };
     }
 
-    # 2. Check bucket limit
-    return self!get-bucket($bucket-id).acquire;
+    return self!get-bucket($id).acquire;
 }
 
 method update(Str $bucket-id, %headers) {
-    self!get-bucket($bucket-id).update(%headers);
+    my $id = %!path-to-bucket{self.normalize-id($bucket-id)} // self.normalize-id($bucket-id);
+    self!get-bucket($id).update(%headers);
 }
 
 method global-wait(Rat $duration) {
@@ -113,6 +131,9 @@ method global-wait(Rat $duration) {
 
 method !get-bucket(Str $id --> Bucket) {
     $!global-lock.protect: {
+        if %!buckets{$id}:exists && %!buckets{$id}.idle {
+            %!buckets{$id}:delete;
+        }
         %!buckets{$id} //= Bucket.new;
     }
 }

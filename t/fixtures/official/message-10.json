@@ -1,0 +1,6 @@
+{
+  "content": "<@123> Time for some memes 🤠",
+  "allowed_mentions": {
+    "users": ["123", "456"]
+  }
+}

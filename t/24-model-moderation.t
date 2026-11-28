@@ -11,7 +11,7 @@ subtest 'Upgraded Channel Parsing' => {
     my $json = "t/fixtures/rest_get_channel.json".IO.slurp;
     my $data = from-json($json);
     
-    my $ch = Dusk::Model::Channel.new(|$data[0]);
+    my $ch = Dusk::Model::Channel.from-json($data[0]);
     
     is $ch.name, "general", 'Name parsed';
     is $ch.position, 0, 'Position parsed';
@@ -23,7 +23,7 @@ subtest 'AutoMod Rule Parsing' => {
     my $json = "t/fixtures/rest_automod.json".IO.slurp;
     my $data = from-json($json);
     
-    my $rule = Dusk::Model::AutoModRule.new(|$data[0]);
+    my $rule = Dusk::Model::AutoModRule.from-json($data[0]);
     
     is $rule.name, "Block Links", 'Name parsed';
     ok $rule.enabled, 'Enabled is true';
@@ -35,7 +35,7 @@ subtest 'Scheduled Event Parsing' => {
     my $json = "t/fixtures/rest_scheduled_event.json".IO.slurp;
     my $data = from-json($json);
     
-    my $ev = Dusk::Model::ScheduledEvent.new(|$data[0]);
+    my $ev = Dusk::Model::ScheduledEvent.from-json($data[0]);
     
     is $ev.name, "Live Q&A", 'Name parsed';
     is $ev.scheduled-start-time, "2026-03-01T18:00:00.000000+00:00", 'Time parsed';
