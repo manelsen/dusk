@@ -30,6 +30,7 @@ has %!guilds;
 has %!channels;
 has %!users;
 has @!messages;
+has %!message-index;
 
 has Lock $!lock .= new;
 
@@ -37,6 +38,8 @@ has Int $.max-messages = 10_000;
 has     @.disable;
 has     %!disabled-lookup;
 has     @!taps;
+has     &.resync-handler;
+has Int $.resync-count is rw = 0;
 
 submethod TWEAK {
     %!disabled-lookup = @!disable.map: { $_ => True };
@@ -62,8 +65,44 @@ method put-user(Str $id, %data) {
 method put-message(%data) {
     return if %!disabled-lookup<messages>;
     $!lock.protect: {
-        @!messages.push(%data);
-        @!messages.shift if @!messages.elems > $!max-messages;
+        my $id = %data<id>.defined ?? ~%data<id> !! Nil;
+        if $id.defined && (%!message-index{$id}:exists) {
+            # Updates can be partial; keep fields that the update omits.
+            my %merged = @!messages[%!message-index{$id}];
+            %merged{$_} = %data{$_} for %data.keys;
+            @!messages[%!message-index{$id}] = %merged;
+        } else {
+            @!messages.push(%data);
+            %!message-index{$id} = @!messages.end if $id.defined;
+            while @!messages.elems > $!max-messages {
+                my $evicted = @!messages.shift;
+                %!message-index{~$evicted<id>}:delete if $evicted<id>.defined;
+                self!reindex-messages;
+            }
+        }
+    }
+}
+
+method remove-message(Str $id --> Bool) {
+    $!lock.protect: {
+        if (%!message-index{$id}:exists) {
+            @!messages.splice(%!message-index{$id}, 1);
+            self!reindex-messages;
+            True;
+        } else {
+            False;
+        }
+    }
+}
+
+method remove-messages(@ids) {
+    self.remove-message(~$_) for @ids;
+}
+
+method !reindex-messages() {
+    %!message-index = ();
+    for @!messages.kv -> $i, %message {
+        %!message-index{~%message<id>} = $i if %message<id>.defined;
     }
 }
 
@@ -79,6 +118,16 @@ method get-channel(Str $id --> Hash) {
 
 method get-user(Str $id --> Hash) {
     $!lock.protect: { %!users{$id} // %() }
+}
+
+method get-message(Str $id --> Hash) {
+    $!lock.protect: {
+        with %!message-index{$id} -> $index {
+            @!messages[$index] // %()
+        } else {
+            %()
+        }
+    }
 }
 
 method guild-count(--> Int)   { $!lock.protect: { %!guilds.elems } }
@@ -111,21 +160,60 @@ method listen($dispatcher) {
     };
 
     @!taps.push: $dispatcher.on-guild-delete.tap: -> $ev { self.remove-guild(~$ev.id) };
+    @!taps.push: $dispatcher.on-guild-update.tap: -> $ev {
+        my $raw = $ev.raw;
+        self.put-guild(~$raw<id>, $raw);
+    };
     
     @!taps.push: $dispatcher.on-channel-create.tap: -> $ev { self.put-channel(~$ev.channel.id, $ev.raw) };
     @!taps.push: $dispatcher.on-channel-update.tap: -> $ev { self.put-channel(~$ev.channel.id, $ev.raw) };
     @!taps.push: $dispatcher.on-channel-delete.tap: -> $ev { self.remove-channel(~$ev.channel.id) };
+
+    # Threads are channels in the Gateway payload.
+    @!taps.push: $dispatcher.on-thread-create.tap: -> $ev { self.put-channel(~$ev.raw<id>, $ev.raw) };
+    @!taps.push: $dispatcher.on-thread-update.tap: -> $ev { self.put-channel(~$ev.raw<id>, $ev.raw) };
+    @!taps.push: $dispatcher.on-thread-delete.tap: -> $ev { self.remove-channel(~$ev.id) };
     
     @!taps.push: $dispatcher.on-message-create.tap: -> $ev {
         self.put-message($ev.raw);
         my $a = $ev.raw<author>;
         self.put-user(~$a<id>, $a) if $a;
     };
+    @!taps.push: $dispatcher.on-message-update.tap: -> $ev { self.put-message($ev.raw) };
+    @!taps.push: $dispatcher.on-message-delete.tap: -> $ev { self.remove-message(~$ev.id) };
+    @!taps.push: $dispatcher.on-message-delete-bulk.tap: -> $ev {
+        self.remove-messages($ev.raw<ids>.list);
+    };
     
     @!taps.push: $dispatcher.on-guild-member-add.tap: -> $ev {
         my $u = $ev.raw<user>;
         self.put-user(~$u<id>, $u) if $u;
     };
+    @!taps.push: $dispatcher.on-guild-member-update.tap: -> $ev {
+        my $u = $ev.raw<user>;
+        self.put-user(~$u<id>, $u) if $u;
+    };
+    @!taps.push: $dispatcher.on-guild-member-remove.tap: -> $ev {
+        my $u = $ev.raw<user>;
+        self.remove-user(~$u<id>) if $u;
+    };
+
+    # RESUME replays missed dispatches, but a long disconnect can still leave
+    # stale state. Give callers a hook to reconcile through REST.
+    @!taps.push: $dispatcher.on-resumed.tap: -> $ev { self.resync };
+}
+
+#| Registers a callback invoked after RESUMED so the owner can reconcile the
+#| cache with REST or another source of truth.
+method on-resync(&callback) {
+    &!resync-handler = &callback;
+}
+
+#| Runs the resync hook. Called automatically when RESUMED arrives.
+method resync() {
+    $!resync-count++;
+    &!resync-handler(self) if &!resync-handler;
+    self;
 }
 
 method stop() {
@@ -139,5 +227,6 @@ method clear() {
         %!channels = ();
         %!users    = ();
         @!messages = [];
+        %!message-index = ();
     }
 }
