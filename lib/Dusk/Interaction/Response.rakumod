@@ -64,3 +64,26 @@ method update(Str $content, :@components --> Hash) {
 method modal(Str :$custom-id!, Str :$title!, :@components! --> Hash) {
     { type => TYPE_MODAL, data => { custom_id => $custom-id, title => $title, components => @components } };
 }
+
+# Autocomplete callback data: choices is a list of { name, value } (plus
+# optional name_localizations/value_localizations). Discord accepts at most
+# 25 choices per response. Plain strings are accepted as name and value.
+method autocomplete(:@choices --> Hash) {
+    my @normalized = @choices.map(-> $choice {
+        if $choice ~~ Hash {
+            my %c = $choice.Hash;
+            %c<value> = %c<name> unless %c<value>.defined;
+            %c<name>  = %c<name>.Str;
+            %c<value> = %c<value>.Str;
+            %c;
+        } else {
+            { name => $choice.Str, value => $choice.Str };
+        }
+    });
+    @normalized = @normalized[^25] if @normalized.elems > 25;
+
+    {
+        type => TYPE_AUTOCOMPLETE,
+        data => { choices => @normalized.Array },
+    };
+}
