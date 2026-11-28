@@ -70,7 +70,7 @@ ok $incident-route.method eq 'PATCH', 'patch-guilds-incident-actions is PATCH';
 ok $incident-route.path eq '/guilds/222/incident-actions', 'patch-guilds-incident-actions path is correct';
 
 # === TESTE 22-25: VERIFICAÇÕES FINAIS ===
-my $api-ref = '/home/micelio/git/Dusk/docs/API_REFERENCE.md';
+my $api-ref = 'docs/API_REFERENCE.md';
 ok $api-ref.IO.e, 'API Reference file exists';
 ok $api-ref.IO.s > 0, 'API Reference file is not empty';
 
