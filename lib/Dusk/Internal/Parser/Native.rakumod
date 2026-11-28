@@ -4,7 +4,7 @@ use nqp;
 
 unit class Dusk::Internal::Parser::Native;
 
-constant LIBDUSK = %*ENV<DUSK_NATIVE_LIB> // '/home/micelio/git/Dusk/ext/simdjson/libdusk_native.so';
+constant LIBDUSK = %*ENV<DUSK_NATIVE_LIB> // 'ext/simdjson/libdusk_native.so';
 
 # C declarations
 sub dusk_parse_init(Blob $data, size_t $len --> Pointer) is native(LIBDUSK) { * }
