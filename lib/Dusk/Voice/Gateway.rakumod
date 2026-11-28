@@ -1,6 +1,8 @@
 use Cro::WebSocket::Client;
 use JSON::Fast;
 use Dusk::Error;
+use Dusk::Voice::Dave;
+use Dusk::Voice::Dave::Native;
 
 unit class Dusk::Voice::Gateway;
 
@@ -63,9 +65,34 @@ has &!mock-sender;     # For testing: replaces actual WS send
 has &!speaking-handler; # Maps inbound OP 5 SPEAKING to user/SSRC
 has Promise $!ready = Promise.new;
 has Promise $!session-ready = Promise.new;
+has Dusk::Voice::Dave::Session $!dave;
+has $!dave-provider;
+
+submethod TWEAK() {
+    $!dave-provider = $!heartbeat-interval > 0
+        ?? Dusk::Voice::Dave::NullProvider.new
+        !! (try Dusk::Voice::Dave::NativeProvider.new(user-id => ~$!user-id));
+    $!dave = Dusk::Voice::Dave::Session.new(
+        provider => $!dave-provider // Dusk::Voice::Dave::NullProvider.new
+    );
+}
 
 method ready(--> Promise) { $!ready }
 method session-ready(--> Promise) { $!session-ready }
+method dave-session(--> Dusk::Voice::Dave::Session) { $!dave }
+method dave-supported(--> Bool) { $!dave.supported }
+
+#| Replace the DAVE provider, mainly for tests and alternate libdave builds.
+method set-dave-provider($provider) {
+    $!dave-provider = $provider;
+    $!dave = Dusk::Voice::Dave::Session.new(provider => $provider);
+}
+
+#| Inject a DAVE gateway opcode without a WebSocket (for tests).
+method inject-dave-op(Int $op, $payload --> Bool) {
+    self!handle-dave-binary({ op => $op, payload => $payload });
+    True
+}
 
 #| Set a mock sender callback (for tests). Receives JSON string each send.
 method set-mock-sender(&cb) { &!mock-sender = &cb }
@@ -108,7 +135,14 @@ method connect(--> Promise) {
             react {
                 whenever $!ws-connection.messages -> $msg {
                     my $text = await $msg.body-text;
-                    my $data = from-json($text);
+                    my $data = try from-json($text);
+                    unless $data.defined {
+                        my $blob = try await $msg.body;
+                        if $blob ~~ Blob {
+                            self!handle-dave-binary(decode-binary(Buf.new($blob.list)));
+                        }
+                        next;
+                    }
                     self!handle-op($data);
                 }
             }
@@ -120,6 +154,34 @@ method connect(--> Promise) {
         }
     }
     return $!ready;
+}
+
+method !ws-send-binary(Buf $payload) {
+    if &!mock-sender {
+        &!mock-sender($payload);
+    }
+    elsif $!ws-connection {
+        $!ws-connection.send($payload);
+    }
+}
+
+method !handle-dave-binary(%message) {
+    my $op = %message<op>;
+    my $payload = %message<payload>;
+    my $before = $!dave.events.elems;
+    $!dave.handle-op($op, $payload);
+
+    if $op == 24 && $!dave.epoch == 1 {
+        self!ws-send-binary($!dave.send-key-package);
+    }
+
+    my @new = $!dave.events[$before ..^ $!dave.events.elems];
+    if @new.grep({ $_<event> eq 'dave.commit' || $_<event> eq 'dave.welcome' }) {
+        self!ws-send-binary($!dave.send-ready);
+    }
+    if @new.grep({ $_<event>.starts-with('dave.invalid') }) {
+        self!ws-send-binary($!dave.send-invalid);
+    }
 }
 
 method !handle-op(Hash $data) {
@@ -162,6 +224,7 @@ method !send-identify() {
                     user_id    => ~$!user-id,
                     session_id => $!session-id,
                     token      => $!token,
+                    |$!dave.identify-fields,
                 }
     }));
 }

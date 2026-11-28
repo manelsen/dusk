@@ -47,7 +47,8 @@ method receiver(--> Dusk::Voice::Receiver) { $!receiver }
 
 #| DAVE is not implemented yet. Callers can check this instead of
 #| discovering it from a failed handshake.
-method dave-supported(--> Bool) { False }
+method dave-supported(--> Bool) { self.defined && $!gw ?? $!gw.dave-supported !! False }
+method dave-session() { $!gw ?? $!gw.dave-session !! Nil }
 
 #| Reason and scope for the DAVE follow-up.
 method dave-follow-up(--> Str) {
@@ -103,6 +104,7 @@ method connect(--> Promise) {
             secret-key => $!gw.secret-key,
             mode       => $!gw.encryption-mode,
         );
+        $!receiver.set-dave-session($!gw.dave-session);
         # Map SSRCs from inbound OP 5 SPEAKING notifications.
         $!gw.set-speaking-handler(-> $user-id, $ssrc {
             $!receiver.register-ssrc($ssrc, $user-id);
@@ -150,9 +152,13 @@ method play(Str $source? --> Promise) {
             whenever $frames -> $pcm-frame {
                 last if $!stop-audio;
 
+                my $media = Buf.new($pcm-frame.list);
+                $media = $!gw.dave-session.encrypt-frame($media)
+                    if $!gw.dave-session.active;
+
                 my $packet = $!gw.encryption-mode eq 'aead_xchacha20_poly1305_rtpsize'
                     ?? encrypt-frame-xchacha(
-                           Buf.new($pcm-frame.list),
+                           $media,
                            Buf.new($!gw.secret-key.list),
                            ssrc          => $!gw.ssrc,
                            sequence      => ++$seq,
@@ -160,7 +166,7 @@ method play(Str $source? --> Promise) {
                            nonce-counter => ++$nonce,
                        )
                     !! encrypt-frame(
-                           Buf.new($pcm-frame.list),
+                           $media,
                            Buf.new($!gw.secret-key.list),
                            ssrc          => $!gw.ssrc,
                            sequence      => ++$seq,
