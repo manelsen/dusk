@@ -19,6 +19,33 @@ has IO::Socket::INET $!socket;
 #| Set a mock socket callback. Receives a Buf on each send-frame call.
 method set-mock-socket(&cb) { &!mock-socket = &cb }
 
+#| Whether the receive loop is running.
+has Bool $!receiving = False;
+method is-receiving(--> Bool) { $!receiving }
+
+#| Start reading inbound RTP packets from the UDP socket.
+#| Each datagram is passed to &on-packet. No-op without a real socket
+#| (mock/test mode) or when already receiving.
+method start-receiving(&on-packet, Int :$bytes = 2048) {
+    return if $!receiving || !$!socket;
+    $!receiving = True;
+    start {
+        while $!receiving && $!socket {
+            my $datagram = try { $!socket.recv(:bin, :bytes($bytes)) };
+            last unless $datagram;
+            on-packet($datagram);
+        }
+        CATCH {
+            default { $!receiving = False }
+        }
+    }
+}
+
+#| Stop the inbound receive loop.
+method stop-receiving() {
+    $!receiving = False;
+}
+
 #| Build the 74-byte IP Discovery request packet per Discord Voice API spec.
 method build-discovery-packet(--> Buf) {
     my $packet = Buf.new(0 xx 74);

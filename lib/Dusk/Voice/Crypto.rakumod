@@ -34,6 +34,28 @@ sub crypto_aead_xchacha20poly1305_ietf_encrypt(
     --> int32
 ) is native(LIBSODIUM) is symbol('crypto_aead_xchacha20poly1305_ietf_encrypt') { * }
 
+sub crypto_aead_xchacha20poly1305_ietf_decrypt(
+    Blob,         # plaintext out
+    uint64,       # plaintext len out (NULL — pass 0)
+    Blob,         # nsec (always NULL — pass empty Blob)
+    Blob,         # ciphertext (includes MAC)
+    uint64,       # ciphertext len
+    Blob,         # additional data (RTP header)
+    uint64,       # additional data len
+    Blob,         # nonce (24 bytes)
+    Blob,         # key (32 bytes)
+    --> int32
+) is native(LIBSODIUM) is symbol('crypto_aead_xchacha20poly1305_ietf_decrypt') { * }
+
+sub crypto_secretbox_open_easy(
+    Blob,         # plaintext out
+    Blob,         # ciphertext (includes MAC)
+    uint64,       # ciphertext len
+    Blob,         # nonce (24 bytes)
+    Blob,         # key (32 bytes)
+    --> int32
+) is native(LIBSODIUM) is symbol('crypto_secretbox_open_easy') { * }
+
 #| Verify libsodium is installed.
 sub check-libsodium() is export {
     return if $sodium-loaded;
@@ -109,4 +131,92 @@ sub encrypt-frame-xchacha(
 
     # Packet = RTP header ++ ciphertext ++ 4-byte nonce suffix
     Blob.new(|$header.list, |$cipher.list, $nonce[0], $nonce[1], $nonce[2], $nonce[3]);
+}
+
+#| Parse the fixed 12-byte RTP header of an inbound voice packet.
+sub parse-rtp-header(Blob $packet --> Hash) is export {
+    die "RTP packet too short: {$packet.elems} bytes" if $packet.elems < 12;
+    {
+        version   => ($packet[0] +> 6) +& 0x03,
+        payload   =>  $packet[1] +& 0x7F,
+        sequence  => ($packet[2] +< 8) +| $packet[3],
+        timestamp => ($packet[4] +< 24) +| ($packet[5] +< 16) +| ($packet[6] +< 8) +| $packet[7],
+        ssrc      => ($packet[8] +< 24) +| ($packet[9] +< 16) +| ($packet[10] +< 8) +| $packet[11],
+    };
+}
+
+#| Decrypt one inbound RTP packet and return the Opus payload.
+#| Supports the modes Discord offers today, preferring the AEAD rtpsize mode.
+sub decrypt-frame(
+    Blob $packet, Buf $secret-key,
+    Str :$mode = 'aead_xchacha20_poly1305_rtpsize',
+    --> Buf
+) is export {
+    check-libsodium();
+    die "RTP packet too short: {$packet.elems} bytes" if $packet.elems < 12;
+    my $key = Blob.new($secret-key.list);
+
+    given $mode {
+        when 'aead_xchacha20_poly1305_rtpsize' {
+            # Packet: header(12) ++ AEAD ciphertext ++ 4-byte nonce suffix
+            die "RTP packet too short for AEAD rtpsize: {$packet.elems} bytes"
+                if $packet.elems < 12 + MACBYTES + 4;
+            my $header = $packet.subbuf(0, 12);
+            my $suffix = $packet.subbuf($packet.elems - 4, 4);
+            my $ct     = $packet.subbuf(12, $packet.elems - 16);
+
+            my $nonce = Buf.new(0 xx NONCEBYTES);
+            $nonce[$_] = $suffix[$_] for ^4;
+
+            my $plain = Blob.new(0 xx ($ct.elems - MACBYTES));
+            my $rc = crypto_aead_xchacha20poly1305_ietf_decrypt(
+                $plain, 0, Blob.new, Blob.new($ct.list), $ct.elems,
+                Blob.new($header.list), 12, Blob.new($nonce.list), $key,
+            );
+            die "crypto_aead_xchacha20poly1305_ietf_decrypt failed: rc=$rc" if $rc != 0;
+            Buf.new($plain.list);
+        }
+        when 'xsalsa20_poly1305' {
+            # Packet: header(12) ++ secretbox ciphertext; nonce = header ++ zeros
+            my $header = $packet.subbuf(0, 12);
+            my $ct     = $packet.subbuf(12);
+            my $nonce  = Blob.new(|$header.list, |(0 xx (NONCEBYTES - 12)));
+            my $plain  = Blob.new(0 xx ($ct.elems - MACBYTES));
+            my $rc = crypto_secretbox_open_easy($plain, Blob.new($ct.list), $ct.elems, $nonce, $key);
+            die "crypto_secretbox_open_easy failed: rc=$rc" if $rc != 0;
+            Buf.new($plain.list);
+        }
+        when 'xsalsa20_poly1305_suffix' {
+            # Packet: header(12) ++ secretbox ciphertext ++ 24-byte nonce suffix
+            die "RTP packet too short for suffix mode: {$packet.elems} bytes"
+                if $packet.elems < 12 + MACBYTES + NONCEBYTES;
+            my $ct    = $packet.subbuf(12, $packet.elems - 36);
+            my $nonce = $packet.subbuf($packet.elems - NONCEBYTES, NONCEBYTES);
+            my $plain = Blob.new(0 xx ($ct.elems - MACBYTES));
+            my $rc = crypto_secretbox_open_easy($plain, Blob.new($ct.list), $ct.elems, Blob.new($nonce.list), $key);
+            die "crypto_secretbox_open_easy failed: rc=$rc" if $rc != 0;
+            Buf.new($plain.list);
+        }
+        when 'xsalsa20_poly1305_lite' {
+            # Packet: header(12) ++ secretbox ciphertext ++ 4-byte nonce suffix
+            die "RTP packet too short for lite mode: {$packet.elems} bytes"
+                if $packet.elems < 12 + MACBYTES + 4;
+            my $ct     = $packet.subbuf(12, $packet.elems - 16);
+            my $suffix = $packet.subbuf($packet.elems - 4, 4);
+            my $nonce  = Buf.new(0 xx NONCEBYTES);
+            $nonce[$_] = $suffix[$_] for ^4;
+            my $plain = Blob.new(0 xx ($ct.elems - MACBYTES));
+            my $rc = crypto_secretbox_open_easy($plain, Blob.new($ct.list), $ct.elems, Blob.new($nonce.list), $key);
+            die "crypto_secretbox_open_easy failed: rc=$rc" if $rc != 0;
+            Buf.new($plain.list);
+        }
+        default {
+            die "Unsupported voice encryption mode for inbound audio: $mode";
+        }
+    }
+}
+
+#| Modes this client can encrypt and decrypt locally.
+sub supported-modes(--> List) is export {
+    <aead_xchacha20_poly1305_rtpsize xsalsa20_poly1305 xsalsa20_poly1305_suffix xsalsa20_poly1305_lite>;
 }
