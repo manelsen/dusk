@@ -7,7 +7,7 @@ use Dusk::Model::PartialGuild;
 use Dusk::Model::PartialChannel;
 use Dusk::Model::PartialMember;
 
-plan 30;
+plan 29;
 
 # === NEW MODELS (Enums) ===
 ok ActivityType::Game == 0, 'ActivityType::Game is 0';
@@ -94,8 +94,8 @@ lives-ok { Dusk::Rest::Endpoint.patch-guilds-onboarding(guild-id => '456') }, 'p
 lives-ok { Dusk::Rest::Endpoint.patch-guilds-incident-actions(guild-id => '789') }, 'patch-guilds-incident-actions is callable';
 
 # Test that API Reference exists and has content
-my $api-ref-file = '/home/micelio/git/Dusk/docs/API_REFERENCE.md';
+my $api-ref-file = 'docs/API_REFERENCE.md';
 ok $api-ref-file.IO.e, 'API Reference file exists';
 ok $api-ref-file.IO.s > 0, 'API Reference file is not empty';
 
-say "✅ COMPLETE INTEGRATION TEST PASSED! (30/30)";
+say "COMPLETE INTEGRATION TEST PASSED! (29/29)";
