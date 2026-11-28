@@ -1,0 +1,146 @@
+{
+  "internal_guild_restriction": 2,
+  "verify_key": "693860b03566ddc9965c11fd443aca70ee0f52f757f9732915936699f8702c3d",
+  "integration_require_code_grant": false,
+  "developer_self_labels": [
+  ],
+  "monetization_eligibility_flags": 247524,
+  "verification_eligibility_flags": 123804,
+  "age_restriction": {
+    "restricted_by_developer": false,
+    "restricted_by_discord": false,
+    "status": "EVERYONE"
+  },
+  "rpc_application_state": 0,
+  "install_params": {
+    "scopes": [
+      "applications.commands"
+    ],
+    "permissions": "0"
+  },
+  "is_discoverable": false,
+  "summary": "",
+  "monetization_state": 1,
+  "team": null,
+  "approved_consoles": [
+  ],
+  "can_edit_developer_self_labels": false,
+  "verification_state": 1,
+  "interactions_version": 1,
+  "flags": 8953856,
+  "flags_new": "8953856",
+  "approximate_guild_count": 2,
+  "interactions_event_types": [
+  ],
+  "is_verified": false,
+  "discovery_eligibility_flags": 2532,
+  "bot_approximate_guild_count": 2,
+  "approximate_user_authorization_count": 0,
+  "owner": {
+    "collectibles": null,
+    "public_flags": 0,
+    "display_name_styles": null,
+    "flags": 0,
+    "banner": null,
+    "avatar_decoration_data": {
+      "expires_at": null,
+      "asset": "a_6d16abde318608c1359b4da8d74c6f6c",
+      "sku_id": "900000000000000002"
+    },
+    "id": "900000000000000001",
+    "global_name": "Void Dragon",
+    "avatar": "904d256347c060ddb0071fa23a13c6ec",
+    "clan": null,
+    "username": "voiddragon",
+    "primary_guild": null,
+    "discriminator": "0",
+    "accent_color": null,
+    "banner_color": null
+  },
+  "hook": true,
+  "integration_public": true,
+  "pricing_localization_strategy": "localized_price_sets",
+  "eligible_oauth2_scopes": [
+    "applications.builds.read",
+    "applications.commands",
+    "applications.commands.permissions.update",
+    "applications.entitlements",
+    "applications.store.update",
+    "bot",
+    "connections",
+    "email",
+    "gdm.join",
+    "guilds",
+    "guilds.join",
+    "guilds.members.read",
+    "identify",
+    "messages.read",
+    "openid",
+    "role_connections.write",
+    "rpc",
+    "rpc.activities.write",
+    "rpc.notifications.read",
+    "rpc.screenshare.read",
+    "rpc.screenshare.write",
+    "rpc.video.read",
+    "rpc.video.write",
+    "rpc.voice.read",
+    "rpc.voice.write",
+    "webhook.incoming"
+  ],
+  "role_connections_verification_url": null,
+  "bot": {
+    "accent_color": null,
+    "display_name_styles": null,
+    "id": "900000000000000000",
+    "collectibles": null,
+    "avatar_decoration_data": null,
+    "banner": null,
+    "public_flags": 0,
+    "flags": 0,
+    "clan": null,
+    "bot": true,
+    "global_name": null,
+    "banner_color": null,
+    "discriminator": "7032",
+    "username": "Ostervalt",
+    "avatar": "58eb6cf789065c6f83113e0011ef0996",
+    "primary_guild": null
+  },
+  "storefront_available": false,
+  "interactions_endpoint_url": null,
+  "integration_types_config": {
+    "0": {
+      "oauth2_install_params": {
+        "scopes": [
+          "applications.commands"
+        ],
+        "permissions": "0"
+      }
+    },
+    "1": {
+      "oauth2_install_params": {
+        "permissions": "0",
+        "scopes": [
+          "applications.commands"
+        ]
+      }
+    }
+  },
+  "type": null,
+  "embedded_surfaces": [
+  ],
+  "approximate_user_install_count": 0,
+  "bot_require_code_grant": false,
+  "redirect_uris": [
+  ],
+  "description": "Registrador, contador e guardião de livros de XP",
+  "store_application_state": 1,
+  "bot_public": true,
+  "id": "900000000000000000",
+  "explicit_content_filter": 0,
+  "discoverability_state": 1,
+  "is_monetized": false,
+  "name": "Ostervalt",
+  "icon": "71369f64e8cdb5e9a475f1fb736e601d"
+}

@@ -1,0 +1,7 @@
+{
+  "content": "@here Hello <@&1234> and <@5678> 👋",
+  "allowed_mentions": {
+    "parse": ["users", "roles"],
+    "users": []
+  }
+}

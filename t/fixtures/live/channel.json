@@ -1,0 +1,11 @@
+{
+  "id": "900000000000000040",
+  "type": 4,
+  "flags": 0,
+  "parent_id": null,
+  "position": 0,
+  "name": "Canais de texto",
+  "permission_overwrites": [
+  ],
+  "guild_id": "900000000000000004"
+}

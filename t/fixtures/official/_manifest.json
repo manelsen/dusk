@@ -1,0 +1,312 @@
+[
+  {
+    "source": "developers/resources/application.mdx",
+    "name": "application-01.json",
+    "line": 55
+  },
+  {
+    "name": "audit-log-01.json",
+    "line": 36,
+    "source": "developers/resources/audit-log.mdx"
+  },
+  {
+    "name": "auto-moderation-01.json",
+    "line": 35,
+    "source": "developers/resources/auto-moderation.mdx"
+  },
+  {
+    "source": "developers/resources/channel.mdx",
+    "line": 120,
+    "name": "channel-01.json"
+  },
+  {
+    "source": "developers/resources/channel.mdx",
+    "name": "channel-02.json",
+    "line": 142
+  },
+  {
+    "source": "developers/resources/channel.mdx",
+    "name": "channel-03.json",
+    "line": 182
+  },
+  {
+    "source": "developers/resources/channel.mdx",
+    "line": 201,
+    "name": "channel-04.json"
+  },
+  {
+    "name": "channel-05.json",
+    "source": "developers/resources/channel.mdx",
+    "line": 229
+  },
+  {
+    "line": 255,
+    "name": "channel-06.json",
+    "source": "developers/resources/channel.mdx"
+  },
+  {
+    "name": "emoji-01.json",
+    "line": 56,
+    "source": "developers/resources/emoji.mdx"
+  },
+  {
+    "line": 77,
+    "name": "emoji-02.json",
+    "source": "developers/resources/emoji.mdx"
+  },
+  {
+    "source": "developers/resources/emoji.mdx",
+    "line": 95,
+    "name": "emoji-03.json"
+  },
+  {
+    "source": "developers/resources/emoji.mdx",
+    "name": "emoji-04.json",
+    "line": 103
+  },
+  {
+    "line": 181,
+    "source": "developers/resources/emoji.mdx",
+    "name": "emoji-05.json"
+  },
+  {
+    "source": "developers/resources/entitlement.mdx",
+    "line": 35,
+    "name": "entitlement-01.json"
+  },
+  {
+    "name": "entitlement-02.json",
+    "source": "developers/resources/entitlement.mdx",
+    "line": 86
+  },
+  {
+    "source": "developers/resources/entitlement.mdx",
+    "line": 111,
+    "name": "entitlement-03.json"
+  },
+  {
+    "source": "developers/resources/entitlement.mdx",
+    "line": 154,
+    "name": "entitlement-04.json"
+  },
+  {
+    "line": 34,
+    "source": "developers/resources/guild-template.mdx",
+    "name": "guild-template-01.json"
+  },
+  {
+    "source": "developers/resources/guild.mdx",
+    "name": "guild-01.json",
+    "line": 192
+  },
+  {
+    "line": 246,
+    "name": "guild-02.json",
+    "source": "developers/resources/guild.mdx"
+  },
+  {
+    "name": "guild-03.json",
+    "line": 275,
+    "source": "developers/resources/guild.mdx"
+  },
+  {
+    "name": "guild-04.json",
+    "source": "developers/resources/guild.mdx",
+    "line": 314
+  },
+  {
+    "source": "developers/resources/guild.mdx",
+    "line": 342,
+    "name": "guild-05.json"
+  },
+  {
+    "source": "developers/resources/guild.mdx",
+    "name": "guild-06.json",
+    "line": 410
+  },
+  {
+    "name": "guild-07.json",
+    "source": "developers/resources/guild.mdx",
+    "line": 516
+  },
+  {
+    "source": "developers/resources/guild.mdx",
+    "name": "guild-08.json",
+    "line": 552
+  },
+  {
+    "name": "guild-09.json",
+    "source": "developers/resources/guild.mdx",
+    "line": 658
+  },
+  {
+    "line": 737,
+    "name": "guild-10.json",
+    "source": "developers/resources/guild.mdx"
+  },
+  {
+    "source": "developers/resources/guild.mdx",
+    "name": "guild-11.json",
+    "line": 759
+  },
+  {
+    "name": "guild-12.json",
+    "source": "developers/resources/guild.mdx",
+    "line": 1220
+  },
+  {
+    "source": "developers/resources/guild.mdx",
+    "line": 1405,
+    "name": "guild-13.json"
+  },
+  {
+    "name": "invite-01.json",
+    "source": "developers/resources/invite.mdx",
+    "line": 62
+  },
+  {
+    "line": 120,
+    "source": "developers/resources/invite.mdx",
+    "name": "invite-02.json"
+  },
+  {
+    "name": "invite-03.json",
+    "source": "developers/resources/invite.mdx",
+    "line": 149
+  },
+  {
+    "source": "developers/resources/invite.mdx",
+    "line": 210,
+    "name": "invite-04.json"
+  },
+  {
+    "line": 227,
+    "name": "invite-05.json",
+    "source": "developers/resources/invite.mdx"
+  },
+  {
+    "source": "developers/resources/message.mdx",
+    "name": "message-01.json",
+    "line": 165
+  },
+  {
+    "line": 208,
+    "name": "message-02.json",
+    "source": "developers/resources/message.mdx"
+  },
+  {
+    "line": 693,
+    "name": "message-03.json",
+    "source": "developers/resources/message.mdx"
+  },
+  {
+    "line": 701,
+    "name": "message-04.json",
+    "source": "developers/resources/message.mdx"
+  },
+  {
+    "name": "message-05.json",
+    "source": "developers/resources/message.mdx",
+    "line": 722
+  },
+  {
+    "line": 730,
+    "name": "message-06.json",
+    "source": "developers/resources/message.mdx"
+  },
+  {
+    "line": 742,
+    "name": "message-07.json",
+    "source": "developers/resources/message.mdx"
+  },
+  {
+    "source": "developers/resources/message.mdx",
+    "name": "message-08.json",
+    "line": 755
+  },
+  {
+    "source": "developers/resources/message.mdx",
+    "name": "message-09.json",
+    "line": 768
+  },
+  {
+    "line": 780,
+    "name": "message-10.json",
+    "source": "developers/resources/message.mdx"
+  },
+  {
+    "name": "message-11.json",
+    "source": "developers/resources/message.mdx",
+    "line": 892
+  },
+  {
+    "name": "sku-01.json",
+    "line": 29,
+    "source": "developers/resources/sku.mdx"
+  },
+  {
+    "name": "sku-02.json",
+    "line": 84,
+    "source": "developers/resources/sku.mdx"
+  },
+  {
+    "name": "soundboard-01.json",
+    "line": 35,
+    "source": "developers/resources/soundboard.mdx"
+  },
+  {
+    "name": "soundboard-02.json",
+    "source": "developers/resources/soundboard.mdx",
+    "line": 49
+  },
+  {
+    "line": 38,
+    "name": "stage-instance-01.json",
+    "source": "developers/resources/stage-instance.mdx"
+  },
+  {
+    "line": 55,
+    "source": "developers/resources/sticker.mdx",
+    "name": "sticker-01.json"
+  },
+  {
+    "line": 100,
+    "source": "developers/resources/sticker.mdx",
+    "name": "sticker-02.json"
+  },
+  {
+    "name": "subscription-01.json",
+    "line": 32,
+    "source": "developers/resources/subscription.mdx"
+  },
+  {
+    "line": 60,
+    "source": "developers/resources/user.mdx",
+    "name": "user-01.json"
+  },
+  {
+    "source": "developers/resources/user.mdx",
+    "line": 285,
+    "name": "user-02.json"
+  },
+  {
+    "name": "voice-01.json",
+    "line": 36,
+    "source": "developers/resources/voice.mdx"
+  },
+  {
+    "source": "developers/resources/webhook.mdx",
+    "name": "webhook-01.json",
+    "line": 54
+  },
+  {
+    "source": "developers/resources/webhook.mdx",
+    "name": "webhook-02.json",
+    "line": 77
+  },
+  {
+    "name": "webhook-03.json",
+    "source": "developers/resources/webhook.mdx",
+    "line": 108
+  }
+]
