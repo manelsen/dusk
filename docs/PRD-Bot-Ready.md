@@ -1,6 +1,6 @@
 # Dusk bot ready PRD
 
-Status: complete. All nine epics landed. The coordinator regenerated `provides` to 79 modules, wired observability into REST, gateway, and voice, added a public `close` to the REST client, and fixed an unstable multipart fixture in `t/50`. The full suite passes 58 of 58 test files, including integration tests. Updated: 2026-11-28.
+Status: nine epics landed, then DAVE was added after the protocol review. `provides` now declares 81 modules. `Dusk::Voice::Dave` handles the gateway state machine and frame format, and `Dusk::Voice::Dave::NativeProvider` binds the official libdave C library. The full suite passes 61 of 61 test files, including integration and native DAVE checks. Updated: 2026-11-28.
 
 ## Goal
 
