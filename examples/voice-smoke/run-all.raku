@@ -7,7 +7,6 @@ use lib '../../lib', 'lib';
 my $token      = %*ENV<DISCORD_BOT_TOKEN> or die "DISCORD_BOT_TOKEN ausente";
 my $guild-id   = %*ENV<GUILD_ID>          or die "GUILD_ID ausente";
 my $channel-id = %*ENV<VOICE_CHANNEL_ID>  or die "VOICE_CHANNEL_ID ausente";
-my $channel-id-2 = %*ENV<VOICE_CHANNEL_ID_2> // '';  # opcional para smoke-channel-move
 
 my @tests = $*PROGRAM.parent.dir.grep({ .basename ~~ /^'smoke-'/ && .basename.ends-with('.raku') })
             .sort({ .basename });
@@ -28,7 +27,7 @@ for @tests -> $test {
     my $elapsed = now - $t0;
     my $stdout  = $out.out.slurp;
     my $ok      = $out.exitcode == 0;
-    say $ok ?? "✅ ({elapsed.fmt('%.1f')}s)" !! "❌";
+    say $ok ?? "✅ ({$elapsed.fmt('%.1f')}s)" !! "❌";
     @results.push: {
         name    => $test.basename,
         passed  => $ok,

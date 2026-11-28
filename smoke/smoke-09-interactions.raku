@@ -1,4 +1,4 @@
-use lib '../lib';
+use lib $*PROGRAM.parent.parent.child('lib').absolute;
 use Dusk::Rest::Client;
 use Dusk::Rest::Endpoint;
 use Dusk::Model::Application;
