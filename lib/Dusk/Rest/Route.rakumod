@@ -5,6 +5,7 @@ unit class Dusk::Rest::Route;
 has Str $.method is required;
 has Str $.path   is required;
 has %.body;
+has $.payload;
 has %.query;
 has @.files;
 has Any $.target-model;
@@ -45,7 +46,13 @@ method query-string(--> Str) {
 }
 
 method has-body() returns Bool {
-    return %!body.elems > 0 || @!files.elems > 0;
+    return %!body.elems > 0 || $!payload.defined || @!files.elems > 0;
+}
+
+#| JSON body sent to Discord. A payload wins over the named-argument hash so
+#| endpoints can send top-level arrays such as command bulk overwrite.
+method json-body() {
+    $!payload.defined ?? $!payload !! %!body
 }
 
 method has-files() returns Bool {

@@ -577,6 +577,15 @@ method patch-guilds-widget(:$guild-id!, *%body) returns Dusk::Rest::Route {
     );
 }
 
+#| Bulk overwrite a guild's commands. Discord expects a top-level JSON array.
+method put-applications-guilds-commands-bulk(:$application-id!, :$guild-id!, :@commands) returns Dusk::Rest::Route {
+    return Dusk::Rest::Route.new(
+        method  => 'PUT',
+        path    => qq[/applications/$application-id/guilds/$guild-id/commands],
+        payload => @commands.Array,
+    );
+}
+
 method post-applications-guilds-commands(:$application-id!, :$guild-id!, *%body) returns Dusk::Rest::Route {
     return Dusk::Rest::Route.new(
         method => 'POST',
