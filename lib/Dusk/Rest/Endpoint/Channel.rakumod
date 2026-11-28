@@ -101,10 +101,11 @@ method get-channels-invites(:$channel-id!) returns Dusk::Rest::Route {
     );
 }
 
-method get-channels-messages(:$channel-id!) returns Dusk::Rest::Route {
-    return Dusk::Rest::Route.new(
-        method => 'GET',
-        path   => qq[/channels/$channel-id/messages],
+method get-channels-messages(:$channel-id!, :$limit, :$before, :$after) returns Dusk::Rest::Route {
+    return self.route(
+        'GET',
+        qq[/channels/$channel-id/messages],
+        :query({ limit => $limit, before => $before, after => $after }),
     );
 }
 
@@ -157,24 +158,27 @@ method get-channels-thread-member(:$channel-id!, :$user-id!) returns Dusk::Rest:
     );
 }
 
-method get-channels-threads-archived-private(:$channel-id!) returns Dusk::Rest::Route {
-    return Dusk::Rest::Route.new(
-        method => 'GET',
-        path   => qq[/channels/$channel-id/threads/archived/private],
+method get-channels-threads-archived-private(:$channel-id!, :$limit, :$before, :$after) returns Dusk::Rest::Route {
+    return self.route(
+        'GET',
+        qq[/channels/$channel-id/threads/archived/private],
+        :query({ limit => $limit, before => $before, after => $after }),
     );
 }
 
-method get-channels-threads-archived-public(:$channel-id!) returns Dusk::Rest::Route {
-    return Dusk::Rest::Route.new(
-        method => 'GET',
-        path   => qq[/channels/$channel-id/threads/archived/public],
+method get-channels-threads-archived-public(:$channel-id!, :$limit, :$before, :$after) returns Dusk::Rest::Route {
+    return self.route(
+        'GET',
+        qq[/channels/$channel-id/threads/archived/public],
+        :query({ limit => $limit, before => $before, after => $after }),
     );
 }
 
-method get-channels-users-me-threads-archived-private(:$channel-id!) returns Dusk::Rest::Route {
-    return Dusk::Rest::Route.new(
-        method => 'GET',
-        path   => qq[/channels/$channel-id/users/@me/threads/archived/private],
+method get-channels-users-me-threads-archived-private(:$channel-id!, :$limit, :$before, :$after) returns Dusk::Rest::Route {
+    return self.route(
+        'GET',
+        qq[/channels/$channel-id/users/@me/threads/archived/private],
+        :query({ limit => $limit, before => $before, after => $after }),
     );
 }
 

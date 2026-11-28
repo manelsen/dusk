@@ -140,10 +140,17 @@ method get-guild(:$guild-id!) returns Dusk::Rest::Route {
     );
 }
 
-method get-guilds-audit-logs(:$guild-id!) returns Dusk::Rest::Route {
-    return Dusk::Rest::Route.new(
-        method => 'GET',
-        path   => qq[/guilds/$guild-id/audit-logs],
+method get-guilds-audit-logs(:$guild-id!, :$limit, :$before, :$after, :$user-id, :$action-type) returns Dusk::Rest::Route {
+    return self.route(
+        'GET',
+        qq[/guilds/$guild-id/audit-logs],
+        :query({
+            limit       => $limit,
+            before      => $before,
+            after       => $after,
+            user_id     => $user-id,
+            action_type => $action-type,
+        }),
     );
 }
 
@@ -161,10 +168,11 @@ method get-guilds-auto-moderation-rule(:$guild-id!, :$auto-moderation-rule-id!) 
     );
 }
 
-method get-guilds-bans(:$guild-id!) returns Dusk::Rest::Route {
-    return Dusk::Rest::Route.new(
-        method => 'GET',
-        path   => qq[/guilds/$guild-id/bans],
+method get-guilds-bans(:$guild-id!, :$limit, :$before, :$after) returns Dusk::Rest::Route {
+    return self.route(
+        'GET',
+        qq[/guilds/$guild-id/bans],
+        :query({ limit => $limit, before => $before, after => $after }),
     );
 }
 
@@ -210,10 +218,11 @@ method get-guilds-invites(:$guild-id!) returns Dusk::Rest::Route {
     );
 }
 
-method get-guilds-members(:$guild-id!) returns Dusk::Rest::Route {
-    return Dusk::Rest::Route.new(
-        method => 'GET',
-        path   => qq[/guilds/$guild-id/members],
+method get-guilds-members(:$guild-id!, :$limit, :$before, :$after) returns Dusk::Rest::Route {
+    return self.route(
+        'GET',
+        qq[/guilds/$guild-id/members],
+        :query({ limit => $limit, before => $before, after => $after }),
     );
 }
 
