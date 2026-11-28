@@ -39,6 +39,12 @@ The native library path comes from `DUSK_NATIVE_LIB`. When the variable is not s
 
 The cryptographic provider is a role. `Dusk::Voice::Dave::NativeProvider` binds the C API of `libdave` through NativeCall. Tests can inject another provider. Discord requires DAVE for ordinary voice channels since March 2026, with stage channels as the exception.
 
+## Bot framework objects
+
+`Dusk::Client` composes four objects that own state separately from the transport. `Dusk::Interaction::CommandTree` owns the command registry and syncs it through the bulk overwrite routes. `Dusk::Interaction::ViewRegistry` owns persistent `custom_id` bindings and collectors; the router and store are injected. `Dusk::Permission` resolves effective permissions from models without a network call. `Dusk::Gateway::ShardManager` owns shard connections and schedules `IDENTIFY` within `max_concurrency`.
+
+List routes for messages, members, roles, and channels hydrate models by default. `:model(False)` keeps the raw response. The cache holds dedicated member and role collections per guild.
+
 ## Fixtures
 
 `t/fixtures/official/` holds examples extracted from the Discord API documentation. `t/fixtures/official/README.md` records the source, license, and regeneration command. `t/fixtures/gateway_guild_create.json` wraps the official guild example in a `GUILD_CREATE` dispatch so the benchmarks do not depend on a fixture from another project. `t/48-fixtures.t` checks every file in the pack.

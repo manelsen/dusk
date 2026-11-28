@@ -38,6 +38,10 @@ use Dusk::Gateway::Connection;
 use Dusk::Gateway::Dispatcher;
 use Dusk::Gateway::Intents;
 use Dusk::Cache;
+use Dusk::Interaction::CommandTree;
+use Dusk::Interaction::ViewRegistry;
+use Dusk::Permission;
+use Dusk::Gateway::ShardManager;
 
 unit class Dusk::Client;
 
@@ -123,6 +127,34 @@ method disconnect() {
     $!cache.stop if $!cache && $!cache.^can('stop');
     $!ready-promise.break(X::AdHoc.new(payload => 'Disconnected before READY'))
         if $!ready-promise.status ~~ Planned;
+}
+
+#| Command tree for the application. Pass guild-id to manage guild commands.
+method command-tree(Str :$application-id!, Str :$guild-id) {
+    Dusk::Interaction::CommandTree.new(
+        rest => $!rest,
+        :$application-id,
+        :$guild-id,
+    )
+}
+
+#| Persistent component registry bound to this client's dispatcher and cache.
+method view-registry() {
+    Dusk::Interaction::ViewRegistry.new(router => $!dispatcher, store => $!cache)
+}
+
+#| Resolve effective permissions from models. No network call.
+method permissions($member, $channel, $guild, :$roles) {
+    Dusk::Permission.resolve($member, $channel, $guild, :$roles)
+}
+
+#| Shard manager for this token and intent set.
+method shard-manager(:%gateway-info!) {
+    Dusk::Gateway::ShardManager.new(
+        token    => $!token,
+        intents  => $!intents,
+        :%gateway-info,
+    )
 }
 
 #| Stop the gateway and close the REST client's HTTP connection.
