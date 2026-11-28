@@ -90,6 +90,8 @@
         "Dusk::Voice::Audio": "lib/Dusk/Voice/Audio.rakumod",
         "Dusk::Voice::Client": "lib/Dusk/Voice/Client.rakumod",
         "Dusk::Voice::Crypto": "lib/Dusk/Voice/Crypto.rakumod",
+        "Dusk::Voice::Dave": "lib/Dusk/Voice/Dave.rakumod",
+        "Dusk::Voice::Dave::Native": "lib/Dusk/Voice/Dave/Native.rakumod",
         "Dusk::Voice::Gateway": "lib/Dusk/Voice/Gateway.rakumod",
         "Dusk::Voice::Receiver": "lib/Dusk/Voice/Receiver.rakumod",
         "Dusk::Voice::UDP": "lib/Dusk/Voice/UDP.rakumod"

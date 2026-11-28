@@ -33,6 +33,12 @@ Nested models are hydrated in `TWEAK`. A missing `null` field keeps the attribut
 
 The native library path comes from `DUSK_NATIVE_LIB`. When the variable is not set, the parser looks for `ext/simdjson/libdusk_native.so` relative to the working directory.
 
+## DAVE
+
+`Dusk::Voice::Dave` tracks the DAVE negotiation: protocol version, MLS epoch, transition ids, and the server opcodes 21, 22, 24, 25, 27, 29, and 30. Client opcodes 23, 26, 28, and 31 are emitted as binary WebSocket frames. Media frames use the documented layout: ciphertext, an 8-byte truncated AES-GCM tag, a ULEB128 nonce, no unencrypted ranges, a one-byte supplemental size, and the `0xFAFA` marker.
+
+The cryptographic provider is a role. `Dusk::Voice::Dave::NativeProvider` binds the C API of `libdave` through NativeCall. Tests can inject another provider. Discord requires DAVE for ordinary voice channels since March 2026, with stage channels as the exception.
+
 ## Fixtures
 
 `t/fixtures/official/` holds examples extracted from the Discord API documentation. `t/fixtures/official/README.md` records the source, license, and regeneration command. `t/fixtures/gateway_guild_create.json` wraps the official guild example in a `GUILD_CREATE` dispatch so the benchmarks do not depend on a fixture from another project. `t/48-fixtures.t` checks every file in the pack.

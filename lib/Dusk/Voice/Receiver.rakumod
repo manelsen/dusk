@@ -23,6 +23,12 @@ has Str $.mode = 'aead_xchacha20_poly1305_rtpsize';
 #| payload is passed through unchanged and `decoded` is False.
 has &.decoder;
 
+#| Active DAVE session. When set and active, the transport-decrypted payload
+#| is an E2EE frame and goes through DAVE before the optional decoder.
+has $!dave-session;
+
+method set-dave-session($session) { $!dave-session = $session }
+
 #| Sink callback: called with a Hash per delivered frame.
 has &!sink;
 
@@ -80,6 +86,8 @@ method handle-packet(Blob $packet --> Hash) {
     return Nil unless self.wanted($user-id);
 
     my $opus = decrypt-frame($packet, $!secret-key, mode => $!mode);
+    $opus = $!dave-session.decrypt-frame($opus)
+        if $!dave-session && $!dave-session.active;
     my $pcm  = &!decoder.defined ?? &!decoder($opus) !! $opus;
 
     my %frame =
